@@ -28,7 +28,7 @@ def parse_arguments() -> ProgramArguments:
     parser.add_argument("-v", "--validate", action="store_true", help="validate solution answers based on displayed results on puzzle page")
     args = parser.parse_args()
 
-    if not 2015 <= args.year <= 2025:
+    if not 2015 <= args.year <= 2026:
         parser.error("Year (-y/--year) is not a valid Advent of Code year.")
 
     day: int | tuple[int, int]
