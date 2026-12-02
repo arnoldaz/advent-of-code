@@ -18,8 +18,8 @@ def silver_solution(lines: list[str]) -> int:
 
 def gold_solution(lines: list[str]) -> int:
     program = lines[0]
+    waypoints = "rvbgyo"
 
-    final_move_map = { "r": 0, "v": 1, "b": 2, "g": 3, "y": 4, "o": 5 }
-    loss = next(final_move_map[char] for char in "oygbvr" if char in program)
+    loss = next(waypoints.index(char) for char in reversed(waypoints) if char in program)
 
     return len(program) * 6 - loss
