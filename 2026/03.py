@@ -1,47 +1,43 @@
-# pylint: disable-all
-
 from utils.grid import Grid
 from utils.point2d import Point2d
 
-
-def parse_input(lines: list[str]) -> None:
-    pass
-
 def silver_solution(lines: list[str]) -> int:
     grid = Grid(lines)
+
     squares = 0
-
-    cached_squares = set()
-
-    for point1, symbol1 in grid.iterate():
-        for point2, symbol2 in grid.iterate():
-            if symbol1 != "#":
-                continue
-            if point2.x == point1.x or point2.y == point1.y:
-                continue
-            if symbol2 != "#":
-                continue
-            if point2.x < point1.x and point2.y < point1.y:
-                continue
-            if point2.x - point1.x != point2.y - point1.y:
+    trees = set(grid.find_all_character_instances("#"))
+    for point1 in trees:
+        for point2 in trees:
+            if point1 == point2 or point2.x < point1.x or point1.y != point2.y:
                 continue
 
-            other_point1 = Point2d(point1.x, point2.y)
-            other_point2 = Point2d(point2.x, point1.y)
-            other_symbol1 = grid.get_symbol(other_point1)
-            other_symbol2 = grid.get_symbol(other_point2)
-            if other_symbol1 == "#" and other_symbol2 == "#":
-                new_set = set([point1, point2, other_point1, other_point2])
-                if new_set in cached_squares:
-                    continue
+            diff = point2.x - point1.x
 
-                print(f"Found square: {point1}, {point2}, {other_point1}, {other_point2}")
-                cached_squares.add(frozenset(new_set))
+            point3 = point2 + Point2d(0, diff)
+            point4 = point3 + Point2d(-diff, 0)
+
+            if point3 in trees and point4 in trees:
                 squares += 1
-            
 
     return squares
 
+
 def gold_solution(lines: list[str]) -> int:
-    # Implement solution
-    return -321
+    grid = Grid(lines)
+
+    squares = 0
+    trees = set(grid.find_all_character_instances("#"))
+    for point1 in trees:
+        for point2 in trees:
+            if point1 == point2 or point2.x < point1.x or point2.y <= point1.y:
+                continue
+
+            diff = point2 - point1
+
+            point3 = point2 + Point2d(-diff.y, diff.x)
+            point4 = point3 + Point2d(-diff.x, -diff.y)
+
+            if point3 in trees and point4 in trees:
+                squares += 1
+
+    return squares
