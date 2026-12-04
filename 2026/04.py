@@ -37,6 +37,11 @@ def recursive_shit(barcode: str) -> int:
 def silver_solution(lines: list[str]) -> int:
 
     answer = 0
+    for line in lines:
+        answer += calc(line)
+
+    return answer
+
     for i, x in enumerate(lines):
         answer += recursive_shit(x)
         print(i)
@@ -47,16 +52,10 @@ def silver_solution(lines: list[str]) -> int:
 def chunkstring(string: str, length: int):
     return [string[0+i:length+i] for i in range(0, len(string), length)]
 
-def gold_solution(lines: list[str]) -> int:
-
-
-    test = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
-    # test = "o??v???y"
-    # test = "".join(lines)
-
-    for i in range(1, len(test)):
+def calc(test: str) -> int:
+    for i in range(1, len(test) + 1):
     # for i in range(16, 17):
-        print(i)
+        # print(i)
         x = chunkstring(test, i)
         # x = wrap(test, width=i)
         grid = Grid(x)
@@ -70,12 +69,17 @@ def gold_solution(lines: list[str]) -> int:
                 is_good = False
                 break
 
-        grid.print(2)
-        print("==============")
-        
+        # grid.print(2)
+        # print("==============")
+
         if is_good:
             return i
 
+    return -1
 
-    
-    return -321
+def gold_solution(lines: list[str]) -> int:
+    # test = "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+    # test = "o??v???y"
+    test = "".join(lines)
+
+    return calc(test)
