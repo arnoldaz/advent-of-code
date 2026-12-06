@@ -49,6 +49,31 @@ def silver_solution(lines: list[str]) -> int:
     
     return next(iter(graph))
 
-def gold_solution(lines: list[str]) -> int:
-    # Implement solution
-    return -321
+def generate_neato_dot_file(graph: dict[int, set[int]]):
+    # Use command "neato -Tpng -o temp/input-graph-2026.png temp/input_2026.dot" to generate image afterwards
+    with open("temp/input_2026.dot", "w", encoding="utf-8") as file:
+        file.write("graph connections {\n")
+        file.write("    graph [ratio=1, normalize=true, overlap=false];\n")
+        file.write("    node [ shape=box, fixedsize=true, width=0.8, height=0.8, style=filled, fillcolor=lightblue, fontsize=10 ];\n")
+        for key, values in graph.items():
+            color = "tomato" if key in [1, 2, 3, 2026] else "white"
+            file.write(f'    "{key}" [fillcolor="{color}"];\n')
+            
+            for value in values:
+                file.write(f"    {key} -- {value}\n")
+        file.write("}\n")
+
+def gold_solution(lines: list[str]) -> str:
+    graph = parse_input(lines)
+    # generate_neato_dot_file(graph)
+    
+    # required difference from 1 to 2 -> -18x +29y
+    #       my difference from 1 to 2 -> +29x +18y
+    # means I need to rotate 90 degrees left
+    
+    # after rotate my 1 is 28x 5y, 2 is 10x 34y
+    # need +19x +25y to get correct values
+    # after rotate 2026 is 23x 12y
+    # answer is 42x 37y
+    
+    return "42,37"
