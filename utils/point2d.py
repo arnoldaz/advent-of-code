@@ -50,6 +50,12 @@ class Point2d:
 
         raise RuntimeError(f"Unrecognized variable multiplied with 'Point2d' - {other}")
 
+    def __floordiv__(self, other):
+        if isinstance(other, int):
+            return Point2d(self.x // other, self.y // other)
+
+        raise RuntimeError(f"Unrecognized variable divided from 'Point2d' - {other}")
+
     def __eq__(self, other) -> bool:
         if other is None:
             return False
@@ -91,13 +97,6 @@ class Point2d:
     @staticmethod
     def manhattan_distance(point1: "Point2d", point2: "Point2d") -> int:
         return abs(point1.x - point2.x) + abs(point1.y - point2.y)
-
-    def midpoint(self, other: Point2d) -> Point2d:
-        return Point2d((self.x + other.x) // 2, (self.y + other.y) // 2)
-
-    # TODO: remove probably
-    def opposite(self, midpoint: Point2d) -> Point2d:
-        return Point2d(2 * midpoint.x - self.x, 2 * midpoint.y - self.y)
 
 class Direction2d(Enum):
     NONE = Point2d(0, 0)
