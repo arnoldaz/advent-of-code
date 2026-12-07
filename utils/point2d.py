@@ -92,6 +92,9 @@ class Point2d:
     def manhattan_distance(point1: "Point2d", point2: "Point2d") -> int:
         return abs(point1.x - point2.x) + abs(point1.y - point2.y)
 
+    def midpoint(self, other: Point2d) -> Point2d:
+        return Point2d((self.x + other.x) // 2, (self.y + other.y) // 2)
+
 class Direction2d(Enum):
     NONE = Point2d(0, 0)
 
