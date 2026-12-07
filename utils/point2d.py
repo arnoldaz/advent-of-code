@@ -95,6 +95,10 @@ class Point2d:
     def midpoint(self, other: Point2d) -> Point2d:
         return Point2d((self.x + other.x) // 2, (self.y + other.y) // 2)
 
+    # TODO: remove probably
+    def opposite(self, midpoint: Point2d) -> Point2d:
+        return Point2d(2 * midpoint.x - self.x, 2 * midpoint.y - self.y)
+
 class Direction2d(Enum):
     NONE = Point2d(0, 0)
 
