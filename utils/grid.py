@@ -108,3 +108,20 @@ class Grid[T]:
         for y in range(height):
             for x in range(width):
                 yield (Point2d(x, y), lines[y][x])
+
+    def add_border(self, symbol: T):
+        old_width = self.width()
+        old_height = self.height()
+
+        for i in range(old_height):
+            self._data[i] = [symbol] + self._data[i] + [symbol]
+
+        self._data.insert(0, [symbol] * (old_width + 2))
+        self._data.append([symbol] * (old_width + 2))
+
+    def remove_border(self):
+        self._data = self._data[1:-1]
+
+        for row in self._data:
+            row.pop(0)
+            row.pop()
