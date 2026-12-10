@@ -23,3 +23,7 @@ def replace_nth_instance(string: str, old: str, new: str, n: int) -> str:
     """Replaces Nth instance of substring in a string"""
     split_string = string.split(old)
     return f"{old.join(split_string[:n])}{new}{old.join(split_string[n:])}"
+
+def split_into_chunks(string: str, n: int) -> list[str]:
+    """Splits string into n sized chunks"""
+    return [string[i:n+i] for i in range(0, len(string), n)]
