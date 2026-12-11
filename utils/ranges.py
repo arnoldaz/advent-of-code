@@ -91,18 +91,25 @@ class Range:
 
     @staticmethod
     def combine_ranges(ranges_to_combine: list["Range"]) -> list["Range"]:
+        if not ranges_to_combine:
+            return []
+
         sorted_ranges = sorted(ranges_to_combine, key=lambda x: (x.start, x.end))
 
         combined_ranges = [sorted_ranges[0]]
         last_index = 0
         for current_range in sorted_ranges[1:]:
-            if current_range.find_overlap(combined_ranges[last_index]) is None:
-                combined_ranges.append(current_range)
-                last_index += 1
-            else:
+            if (
+                current_range.find_overlap(combined_ranges[last_index]) is not None
+                or current_range.start == combined_ranges[last_index].end + 1
+            ):
                 combined_ranges[last_index] = Range(
                     combined_ranges[last_index].start,
                     max(combined_ranges[last_index].end, current_range.end)
                 )
+            else:
+                combined_ranges.append(current_range)
+                last_index += 1
+
 
         return combined_ranges
