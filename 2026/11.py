@@ -1,40 +1,34 @@
-# pylint: disable-all
-
-import math
-import sys
 from typing import NamedTuple
-
 from utils.ranges import Range, SplitMode
 
-
 class Instruction(NamedTuple):
-    add: int | None
-    sub_from: int | None
-    have_condition: bool
+    is_add: bool
+    number: int
+
+    has_condition: bool
     condition_is_more: bool
     condition_number: int
-    representation: str
 
 def parse_input(lines: list[str]) -> list[Instruction]:
     instructions = []
     for line in lines:
-        elements = line.removeprefix("acc = ").split()
-        
-        if elements[1] == "+":
-            add = int(elements[2])
-            sub_from = None
+        operand1, operation, operand2, *if_condition = line.removeprefix("acc = ").split()
+
+        if operation == "+":
+            is_add = True
+            number = int(operand2)
         else:
-            add = None
-            sub_from = int(elements[0])
+            is_add = False
+            number = int(operand1)
 
-        have_condition, condition_is_more, condition_number = False, False, 0
-        if len(elements) > 3:
-            have_condition = True
+        has_condition, condition_is_more, condition_number = False, False, 0
+        if if_condition:
+            _, _, operation, operand2 = if_condition
+            has_condition = True
+            condition_is_more = operation == ">"
+            condition_number = int(operand2)
 
-            condition_is_more = elements[5] == ">"
-            condition_number = int(elements[6])
-
-        instructions.append(Instruction(add, sub_from, have_condition, condition_is_more, condition_number, line))
+        instructions.append(Instruction(is_add, number, has_condition, condition_is_more, condition_number))
 
     return instructions
 
@@ -43,131 +37,72 @@ def silver_solution(lines: list[str]) -> int:
 
     number = 2026
     for instr in instructions:
-        if instr.have_condition:
+        if instr.has_condition:
             if instr.condition_is_more:
-                passed_condition = number > instr.condition_number
+                does_number_pass = number > instr.condition_number
             else:
-                passed_condition = number < instr.condition_number
+                does_number_pass = number < instr.condition_number
 
-            if not passed_condition:
+            if not does_number_pass:
                 continue
 
-        if instr.add is not None:
-            number = number + instr.add
-        elif instr.sub_from is not None:
-            number = instr.sub_from - number
+        if instr.is_add:
+            number = number + instr.number
+        else:
+            number = instr.number - number
+
     return number
-
-def gold_solution_SLOW(lines: list[str]) -> int:
-    instructions = parse_input(lines)
-    
-    valid_numbers = { 2026 }
-    
-    def perform_instruction(number: int, instr: Instruction) -> int:
-        if instr.add is not None:
-            return number - instr.add
-        elif instr.sub_from is not None:
-            return instr.sub_from - number
-        
-        return sys.maxsize
-    
-    for instr in instructions[::-1][:10]:
-        print(f"{instr.representation=} {len(valid_numbers)=}")
-
-        new_valid_numbers = set()
-        for number in valid_numbers:
-            if instr.have_condition:
-                new_number = perform_instruction(number, instr)
-                # print(f"considering {new_number=} and {number=}")
-                
-                if instr.condition_is_more:
-                    passed_condition_1 = new_number > instr.condition_number
-                    passed_condition_2 = number <= instr.condition_number
-                else:
-                    passed_condition_1 = new_number < instr.condition_number
-                    passed_condition_2 = number >= instr.condition_number
-
-                if passed_condition_1:
-                    new_valid_numbers.add(new_number)
-                if passed_condition_2:
-                    new_valid_numbers.add(number)
-            else:
-                new_valid_numbers.add(perform_instruction(number, instr))
-            print(f"{number=} {new_valid_numbers=}")
-        print(f"============================== {number=} {new_valid_numbers=}")
-        valid_numbers = new_valid_numbers
-
-    # print(len(valid_numbers))
-    
-    return len(valid_numbers)
 
 def gold_solution(lines: list[str]) -> int:
     instructions = parse_input(lines)
-    
-    valid_number_ranges = [Range(2026, 2026)]
-    
-    def perform_instruction(range: Range, instr: Instruction) -> Range:
-        if instr.add is not None:
-            return Range(range.start - instr.add, range.end - instr.add)
-        elif instr.sub_from is not None:
-            a = instr.sub_from - range.start
-            b = instr.sub_from - range.end
-            return Range(min(a,b), max(a,b))
-            
-            # return Range(instr.sub_from - range.start, instr.sub_from - range.end)
-        
-        raise "asdjkashdkjsa" # type: ignore
-    
+
+    valid_ranges = [Range(2026, 2026)]
+
+    def perform_instruction(number_range: Range, instr: Instruction) -> Range:
+        if instr.is_add:
+            return Range(number_range.start - instr.number, number_range.end - instr.number)
+
+        # Since end is always higher than start, subtracting it from same number switches their order, so need to switch it back
+        return Range(instr.number - number_range.end, instr.number - number_range.start)
+
     for instr in instructions[::-1]:
-        # print(f"{instr.representation=} {len(valid_number_ranges)=}")
+        new_valid_ranges: list[Range] = []
+        for number_range in valid_ranges:
+            if not instr.has_condition:
+                new_valid_ranges.append(perform_instruction(number_range, instr))
+                continue
 
-        new_valid_number_ranges: list[Range] = []
-        for number_range in valid_number_ranges:
-            if instr.have_condition:
-                new_number_range = perform_instruction(number_range, instr)
-                
-                if instr.condition_is_more:
-                    # if condition is more, modified only passes if condition is true
-                    if new_number_range.start <= instr.condition_number <= new_number_range.end:
-                        new_range_less_eq, new_range_more = new_number_range.split_range(instr.condition_number, SplitMode.INCLUDE_LEFT)
-                        new_valid_number_ranges.append(new_range_more)
-                    else:
-                        passed_condition = new_number_range.start > instr.condition_number
-                        if passed_condition:
-                            new_valid_number_ranges.append(new_number_range)
-                    # if condition is more, original only passes if condition is false (less eq) otherwise it would be modified
-                    if number_range.start <= instr.condition_number <= number_range.end:
-                        range_less_eq, range_more = number_range.split_range(instr.condition_number, SplitMode.INCLUDE_LEFT)
-                        new_valid_number_ranges.append(range_less_eq)
-                    else:
-                        passed_condition = number_range.end < instr.condition_number
-                        if passed_condition:
-                            new_valid_number_ranges.append(number_range)
-                else:
-                    # if condition is less, modified only passes if condition is true (less)
-                    if new_number_range.start <= instr.condition_number <= new_number_range.end:
-                        new_range_less, new_range_more_eq = new_number_range.split_range(instr.condition_number, SplitMode.INCLUDE_RIGHT)
-                        new_valid_number_ranges.append(new_range_less)
-                    else:
-                        passed_condition = new_number_range.end < instr.condition_number
-                        if passed_condition:
-                            new_valid_number_ranges.append(new_number_range)
-                    # if condition is less, original only passes if condition is false (more eq) otherwise it would be modified
-                    if number_range.start <= instr.condition_number <= number_range.end:
-                        range_less, range_more_eq = number_range.split_range(instr.condition_number, SplitMode.INCLUDE_RIGHT)
-                        new_valid_number_ranges.append(range_more_eq)
-                    else:
-                        passed_condition = number_range.start > instr.condition_number
-                        if passed_condition:
-                            new_valid_number_ranges.append(number_range)
+            modified_number_range = perform_instruction(number_range, instr)
+
+            if instr.condition_is_more:
+                # Modified range only passes if condition is true, so only valid range is when it's more than condition number
+                if modified_number_range.start <= instr.condition_number <= modified_number_range.end:
+                    _new_range_less_eq, new_range_more = modified_number_range.split_range(instr.condition_number, SplitMode.INCLUDE_LEFT)
+                    new_valid_ranges.append(new_range_more)
+                elif modified_number_range.start > instr.condition_number:
+                    new_valid_ranges.append(modified_number_range)
+
+                # Original range only passes if condition is false, so only valid range is when it's less or equal to condition number
+                if number_range.start <= instr.condition_number <= number_range.end:
+                    range_less_eq, _range_more = number_range.split_range(instr.condition_number, SplitMode.INCLUDE_LEFT)
+                    new_valid_ranges.append(range_less_eq)
+                elif number_range.end < instr.condition_number:
+                    new_valid_ranges.append(number_range)
             else:
-                new_valid_number_ranges.append(perform_instruction(number_range, instr))
-            # print(f"{number_range=} {new_valid_number_ranges=}")
-        valid_number_ranges = Range.combine_ranges(new_valid_number_ranges)
-        # print(f"============================== {valid_number_ranges}")
+                # Modified range only passes if condition is true, so only valid range is when it's less than condition number
+                if modified_number_range.start <= instr.condition_number <= modified_number_range.end:
+                    new_range_less, _new_range_more_eq = modified_number_range.split_range(instr.condition_number, SplitMode.INCLUDE_RIGHT)
+                    new_valid_ranges.append(new_range_less)
+                elif modified_number_range.end < instr.condition_number:
+                    new_valid_ranges.append(modified_number_range)
 
-    # print(len(valid_numbers))
-    
-    # print(valid_number_ranges)
-    
-    return sum(range.count() for range in valid_number_ranges)
+                # Original range only passes if condition is false, so only valid range is when it's more or equal to condition number
+                if number_range.start <= instr.condition_number <= number_range.end:
+                    _range_less, range_more_eq = number_range.split_range(instr.condition_number, SplitMode.INCLUDE_RIGHT)
+                    new_valid_ranges.append(range_more_eq)
+                elif number_range.start > instr.condition_number:
+                    new_valid_ranges.append(number_range)
+
+        valid_ranges = Range.combine_ranges(new_valid_ranges)
+
+    return sum(range.count() for range in valid_ranges)
